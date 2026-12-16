@@ -2,18 +2,30 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "./CartContext";
 
 const LINKS = [
   { href: "/", label: "Inicio" },
-  { href: "/coleccion", label: "Colección" },
+  { href: "/coleccion", label: "Catálogo" },
   { href: "/#nosotros", label: "Nosotros" },
   { href: "/#contacto", label: "Contacto" },
 ];
 
 export default function Navbar() {
   const { count, setIsOpen } = useCart();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  function handleSearch(e) {
+    e.preventDefault();
+    const q = search.trim();
+    router.push(q ? `/coleccion?q=${encodeURIComponent(q)}` : "/coleccion");
+    setSearchOpen(false);
+    setMenuOpen(false);
+  }
 
   return (
     <nav className="bg-background text-primary-fixed fixed top-0 w-full z-50 border-b border-white/20">
@@ -36,6 +48,13 @@ export default function Navbar() {
 
         <div className="flex gap-sm items-center">
           <button
+            aria-label="Buscar productos"
+            onClick={() => setSearchOpen((v) => !v)}
+            className="active:scale-95 transition-transform text-tertiary hover:text-primary-fixed"
+          >
+            <span className="material-symbols-outlined">{searchOpen ? "close" : "search"}</span>
+          </button>
+          <button
             aria-label="Abrir carrito"
             onClick={() => setIsOpen(true)}
             className="relative active:scale-95 transition-transform text-tertiary hover:text-primary-fixed"
@@ -56,6 +75,30 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+
+      {searchOpen && (
+        <form
+          onSubmit={handleSearch}
+          className="flex gap-xs px-margin-mobile md:px-margin-desktop pb-sm border-t border-white/10 pt-sm"
+        >
+          <input
+            type="search"
+            autoFocus
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setSearchOpen(false)}
+            placeholder="Buscar productos..."
+            aria-label="Buscar productos"
+            className="flex-grow bg-transparent border border-white/20 text-tertiary text-body-md px-sm py-xs focus:border-primary-fixed outline-none"
+          />
+          <button
+            type="submit"
+            className="bg-primary-fixed text-on-primary-fixed font-label-caps text-label-caps uppercase px-sm"
+          >
+            Buscar
+          </button>
+        </form>
+      )}
 
       {menuOpen && (
         <div className="md:hidden flex flex-col gap-sm px-margin-mobile pb-md font-label-caps text-label-caps border-t border-white/10">
